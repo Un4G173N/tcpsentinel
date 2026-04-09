@@ -4,13 +4,13 @@
 
 tcpSentinel monitors live network traffic using `tcpdump` as its capture engine and applies signature-based + heuristic analysis to detect:
 
-- 🐚 **Reverse shells** — bash, netcat, socat, openssl, Python/Perl/Ruby/PHP/Lua, `/dev/tcp`, base64-encoded payloads, bidirectional interactive shell heuristics
-- 🔓 **Brute-force attacks** — SSH, FTP, RDP, VNC, database ports
-- 🔍 **Port scanning** — SYN sweeps from single sources
-- 📡 **C2 beaconing** — periodic outbound connections with jitter analysis
-- 📤 **Data exfiltration** — sudden large outbound transfers
-- 🔐 **High-entropy payloads** — encrypted/obfuscated C2 on non-standard ports
-- ⚠️ **Custom patterns** — add your own regex signatures
+-  **Reverse shells** — bash, netcat, socat, openssl, Python/Perl/Ruby/PHP/Lua, `/dev/tcp`, base64-encoded payloads, bidirectional interactive shell heuristics
+-  **Brute-force attacks** — SSH, FTP, RDP, VNC, database ports
+-  **Port scanning** — SYN sweeps from single sources
+-  **C2 beaconing** — periodic outbound connections with jitter analysis
+-  **Data exfiltration** — sudden large outbound transfers
+-  **High-entropy payloads** — encrypted/obfuscated C2 on non-standard ports
+-  **Custom patterns** — add your own regex signatures
 
 ---
 
