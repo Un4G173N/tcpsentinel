@@ -1,0 +1,33 @@
+# /etc/systemd/system/tcpsentinel.service
+# systemd unit for tcpSentinel real-time network monitor
+
+[Unit]
+Description=tcpSentinel Real-Time Network Threat Detection
+Documentation=https://github.com/Un4G173N/tcpsentinel
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 /opt/tcpsentinel/tcpsentinel.py start -c /etc/tcpsentinel/config.yaml
+ExecStop=/bin/kill -TERM $MAINPID
+ExecReload=/bin/kill -HUP $MAINPID
+PIDFile=/run/tcpsentinel.pid
+
+# Security hardening
+ProtectSystem=strict
+ReadWritePaths=/var/log/tcpsentinel /run
+ProtectHome=true
+NoNewPrivileges=false
+PrivateTmp=true
+
+# tcpdump requires CAP_NET_RAW + CAP_NET_ADMIN
+AmbientCapabilities=CAP_NET_RAW CAP_NET_ADMIN
+
+Restart=on-failure
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

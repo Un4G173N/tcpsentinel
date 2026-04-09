@@ -1,0 +1,172 @@
+# ============================================================================
+# tcpSentinel Configuration
+# ============================================================================
+# Copy to /etc/tcpsentinel/config.yaml or pass via: tcpsentinel start -c path
+
+# ---------------------------------------------------------------------------
+# Capture Settings
+# ---------------------------------------------------------------------------
+interface: "any"          # Network interface ("any" captures all)
+snaplen: 0                # Bytes per packet (0 = full packet, 262144)
+bpf_filter: ""            # Optional BPF filter, e.g. "tcp" or "not port 53"
+
+# ---------------------------------------------------------------------------
+# Whitelists & Ignore Lists
+# ---------------------------------------------------------------------------
+# Traffic between whitelisted IPs is never alerted on.
+whitelist_ips:
+  - "127.0.0.1"
+  - "::1"
+
+# Ports that are never alerted on (both src and dst).
+whitelist_ports: []
+
+# Source IPs to completely ignore (your monitoring servers, etc.)
+ignore_src_ips: []
+  # - "10.0.0.5"
+
+# Destination IPs to completely ignore
+ignore_dst_ips: []
+  # - "8.8.8.8"
+  # - "8.8.4.4"
+
+# Destination ports to completely ignore
+ignore_dst_ports: []
+  # - 53    # DNS
+  # - 123   # NTP
+
+# ---------------------------------------------------------------------------
+# Reverse Shell Signatures (regex, case-insensitive)
+# ---------------------------------------------------------------------------
+# These are matched against decoded packet payloads (ASCII + hex-decoded).
+# Base64-encoded payloads are automatically decoded and checked as well.
+reverse_shell_signatures:
+  # Classic bash/sh reverse shells
+  - '/bin/(?:ba)?sh\s+-i'
+  - 'sh\s+-i\s+>(?:&|\s)/dev/tcp/'
+  - '/dev/tcp/\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}/\d+'
+  - 'exec\s+\d+<>/dev/tcp/'
+  - 'bash\s+-c\s+.*(?:exec|/dev/tcp|socket)'
+
+  # Netcat variants
+  - 'nc(?:at)?\s+.*-e\s+/bin/(?:ba)?sh'
+  - 'nc(?:at)?\s+.*-c\s+/bin/(?:ba)?sh'
+  - 'ncat\s+.*--(?:exec|sh-exec)'
+
+  # Socat
+  - 'socat\s+.*(?:exec|pty|stdin)'
+
+  # OpenSSL reverse shell
+  - 'openssl\s+s_client\s+.*-connect'
+
+  # Named pipe trick
+  - 'mkfifo\s+/tmp/'
+
+  # Python reverse shells
+  - '(?:python|python3)\s+-(?:e|c)\s+.*(?:socket|reverse|connect|exec|system)'
+  - 'import\s+(?:socket|subprocess|os).*connect'
+  - 'pty\.spawn'
+  - 'subprocess\.call.*shell\s*=\s*True'
+  - 'os\.(?:system|popen|exec)'
+
+  # Perl
+  - 'perl\s+-(?:e|MIO::Socket)'
+
+  # Ruby
+  - 'ruby\s+-rsocket'
+
+  # PHP
+  - 'php\s+-r\s+.*fsockopen'
+
+  # Lua
+  - 'lua.*socket\.tcp'
+
+  # Telnet-based
+  - 'telnet\s+\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}'
+
+  # Download-and-execute
+  - 'wget\s+.*-O\s*-\s*\|'
+  - 'curl\s+.*\|\s*(?:ba)?sh'
+
+  # Windows / Post-exploitation
+  - 'powershell.*-e(?:nc(?:odedcommand)?)?'
+  - 'certutil.*-urlcache'
+  - 'msfvenom|meterpreter|metasploit'
+
+# Add your own patterns here:
+custom_signatures: []
+  # - 'my_custom_pattern.*'
+
+# ---------------------------------------------------------------------------
+# Interactive Shell Heuristic
+# ---------------------------------------------------------------------------
+# Detects bidirectional small-packet traffic on high ports (active shells).
+high_port_min: 1024
+interactive_shell_max_payload: 120   # Max bytes per packet to consider "small"
+interactive_shell_min_packets: 8     # Min packets in window to trigger
+interactive_shell_window_seconds: 15 # Sliding window
+
+# ---------------------------------------------------------------------------
+# Brute-Force Detection
+# ---------------------------------------------------------------------------
+bruteforce_threshold: 10       # SYN packets to auth ports within window
+bruteforce_window_seconds: 60
+
+# ---------------------------------------------------------------------------
+# Port Scan Detection
+# ---------------------------------------------------------------------------
+portscan_threshold: 15         # Unique destination ports from one source
+portscan_window_seconds: 10
+
+# ---------------------------------------------------------------------------
+# C2 Beaconing Detection
+# ---------------------------------------------------------------------------
+c2_beacon_interval_seconds: 60   # Expected beacon interval (for reference)
+c2_beacon_tolerance: 0.15        # 15% jitter tolerance
+c2_min_beacon_count: 5           # Min connections before analysis
+
+# ---------------------------------------------------------------------------
+# Data Exfiltration Detection
+# ---------------------------------------------------------------------------
+exfil_threshold_bytes: 10000000  # 10 MB in the window triggers alert
+exfil_window_seconds: 60
+
+# ---------------------------------------------------------------------------
+# Entropy Analysis
+# ---------------------------------------------------------------------------
+entropy_threshold: 4.5  # Shannon entropy bits/byte (max ~8 for random data)
+
+# ---------------------------------------------------------------------------
+# Alert Behaviour
+# ---------------------------------------------------------------------------
+alert_cooldown_seconds: 30   # Suppress duplicate alerts within this window
+log_max_payload_chars: 200   # Max payload chars in console/log output
+
+# ---------------------------------------------------------------------------
+# Notifications
+# ---------------------------------------------------------------------------
+notifications:
+  # Desktop pop-up via notify-send
+  desktop: true
+
+  # Telegram Bot (fill in your credentials)
+  telegram:
+    enabled: false
+    bot_token: "YOUR_BOT_TOKEN"
+    chat_id: "YOUR_CHAT_ID"
+
+  # Email alerts via SMTP
+  email:
+    enabled: false
+    smtp_server: "smtp.example.com"
+    smtp_port: 587
+    username: "alerts@example.com"
+    password: "YOUR_PASSWORD"
+    recipient: "admin@example.com"
+
+# ---------------------------------------------------------------------------
+# Privilege Dropping
+# ---------------------------------------------------------------------------
+# If true, the Python process drops to UID 65534 (nobody) after launching
+# tcpdump. Note: tcpdump itself retains root via subprocess.
+drop_privileges: false
