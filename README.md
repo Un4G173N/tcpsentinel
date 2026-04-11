@@ -17,20 +17,20 @@ tcpSentinel monitors live network traffic using `tcpdump` as its capture engine 
 ## Architecture
 
 ```
-┌─────────────┐     stdout     ┌──────────────┐     packets     ┌──────────────────┐
-│   tcpdump   │ ─────────────> │ PacketParser │ ──────────────> │ DetectionEngine  │
-│  (subprocess│   line-by-line │ (stateful    │   PacketInfo    │ • Signatures     │
-│   as root)  │                │  assembler)  │                 │ • Heuristics     │
-└─────────────┘                └──────────────┘                 │ • State tracking │
+┌─────────────┐     stdout     ┌──────────────┐     packets      ┌──────────────────┐
+│   tcpdump   │ ─────────────> │ PacketParser │ ──────────────>  │ DetectionEngine  │
+│  (subprocess│   line-by-line │ (stateful    │   PacketInfo     │ • Signatures     │
+│   as root)  │                │  assembler)  │                  │ • Heuristics     │
+└─────────────┘                └──────────────┘                  │ • State tracking │
                                                                  └────────┬─────────┘
                                                                           │ Alert[]
-                                                                 ┌────────▼─────────┐
-                                                                 │ AlertDispatcher  │
-                                                                 │ • Console (color)│
-                                                                 │ • File log (JSON)│
-                                                                 │ • Desktop notify │
-                                                                 │ • Telegram / Email│
-                                                                 └────────���─────────┘
+                                                                 ┌────────▼───────────┐
+                                                                 │ AlertDispatcher    │
+                                                                 │ • Console (color)  │
+                                                                 │ • File log (JSON)  │
+                                                                 │ • Desktop notify   │
+                                                                 │ • Telegram / Email │
+                                                                 └────────────────────┘
 ```
 
 ## Requirements
